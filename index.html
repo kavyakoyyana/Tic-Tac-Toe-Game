@@ -13,6 +13,7 @@
   #board { display: grid; grid-template-columns: repeat(3, 100px); gap: 10px; justify-content: center; margin: 20px auto; }
   .cell { width: 100px; height: 100px; background: white; border: 3px solid #d63384; border-radius: 12px; font-size: 44px; font-weight: bold; color: #d63384; cursor: pointer; display: flex; align-items: center; justify-content: center; }
   .cell:hover { background: #fff0f7; }
+  .cell.win { background: #28a745; color: white; border-color: #1e7e34; }
   button { background: #d63384; color: white; border: none; padding: 12px 24px; font-size: 17px; border-radius: 25px; cursor: pointer; margin: 5px; }
   button:hover { background: #b0256b; }
 </style>
@@ -35,6 +36,7 @@
   let currentPlayer = "X";
   let gameOver = false;
   let scoreX = 0, scoreO = 0, scoreDraw = 0;
+  let winningCells = [];
   const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 
   function drawBoard() {
@@ -42,7 +44,7 @@
     boardDiv.innerHTML = "";
     board.forEach((value, i) => {
       const cell = document.createElement("div");
-      cell.className = "cell";
+      cell.className = "cell" + (winningCells.includes(i) ? " win" : "");
       cell.textContent = value;
       cell.onclick = () => makeMove(i);
       boardDiv.appendChild(cell);
@@ -58,9 +60,10 @@
   function makeMove(i) {
     if (board[i] !== "" || gameOver) return;
     board[i] = currentPlayer;
-    drawBoard();
     for (let w of wins) {
       if (board[w[0]] && board[w[0]] === board[w[1]] && board[w[1]] === board[w[2]]) {
+        winningCells = w;
+        drawBoard();
         document.getElementById("status").textContent = "🎉 Player " + currentPlayer + " Wins!";
         if (currentPlayer === "X") scoreX++; else scoreO++;
         updateScore();
@@ -68,6 +71,7 @@
         return;
       }
     }
+    drawBoard();
     if (!board.includes("")) {
       document.getElementById("status").textContent = "It's a Draw!";
       scoreDraw++;
@@ -83,6 +87,7 @@
     board = ["","","","","","","","",""];
     currentPlayer = "X";
     gameOver = false;
+    winningCells = [];
     document.getElementById("status").textContent = "Player X's Turn";
     drawBoard();
   }
