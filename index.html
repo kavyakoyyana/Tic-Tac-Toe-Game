@@ -5,64 +5,95 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tic-Tac-Toe Game by Kavya</title>
 <style>
-body{font-family:Arial,sans-serif;background:#fff0f6;text-align:center;padding:20px}
-h1{color:#d63384}
-#status{font-size:20px;font-weight:bold;margin:15px}
-.board{display:grid;grid-template-columns:repeat(3,90px);gap:10px;justify-content:center}
-.cell{width:90px;height:90px;background:white;border:2px solid #d63384;border-radius:12px;font-size:42px;font-weight:bold;cursor:pointer;color:#d63384}
-.cell:hover{background:#ffe3ef}
-button{margin-top:20px;padding:10px 22px;background:#d63384;color:white;border:none;border-radius:20px;font-size:16px;cursor:pointer}
+  body { font-family: Arial, sans-serif; text-align: center; background: #ffe6f2; margin: 0; padding: 20px; }
+  h1 { color: #d63384; }
+  #status { font-size: 22px; font-weight: bold; margin: 15px; }
+  #score { display: flex; justify-content: center; gap: 12px; margin: 15px; flex-wrap: wrap; }
+  .score-box { background: white; border: 3px solid #d63384; border-radius: 12px; padding: 10px 18px; font-size: 18px; font-weight: bold; color: #d63384; min-width: 80px; }
+  #board { display: grid; grid-template-columns: repeat(3, 100px); gap: 10px; justify-content: center; margin: 20px auto; }
+  .cell { width: 100px; height: 100px; background: white; border: 3px solid #d63384; border-radius: 12px; font-size: 44px; font-weight: bold; color: #d63384; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .cell:hover { background: #fff0f7; }
+  button { background: #d63384; color: white; border: none; padding: 12px 24px; font-size: 17px; border-radius: 25px; cursor: pointer; margin: 5px; }
+  button:hover { background: #b0256b; }
 </style>
 </head>
 <body>
-<h1>🎀 Tic-Tac-Toe Game</h1>
-<p>By Kavya Koyyana</p>
-<div id="status">Player X's Turn</div>
-<div class="board" id="board"></div>
-<button onclick="resetGame()">Restart Game</button>
+  <h1>🎀 Tic-Tac-Toe Game</h1>
+  <p>By Kavya Koyyana</p>
+  <div id="score">
+    <div class="score-box">X Wins<br><span id="scoreX">0</span></div>
+    <div class="score-box">Draws<br><span id="scoreDraw">0</span></div>
+    <div class="score-box">O Wins<br><span id="scoreO">0</span></div>
+  </div>
+  <div id="status">Player X's Turn</div>
+  <div id="board"></div>
+  <button onclick="restartGame()">Restart Game</button>
+  <button onclick="resetScore()">Reset Score</button>
+
 <script>
-let board=["","","","","","","","",""];
-let current="X";
-let gameOver=false;
-const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-const boardDiv=document.getElementById("board");
-const statusDiv=document.getElementById("status");
-function draw(){
-boardDiv.innerHTML="";
-board.forEach((v,i)=>{
-let btn=document.createElement("button");
-btn.className="cell";
-btn.textContent=v;
-btn.onclick=()=>play(i);
-boardDiv.appendChild(btn);
-});
-}
-function play(i){
-if(board[i]!==""||gameOver)return;
-board[i]=current;
-if(checkWin()){
-statusDiv.textContent="🎉 Player "+current+" Wins!";
-gameOver=true;
-}else if(board.every(c=>c!=="")){
-statusDiv.textContent="It's a Draw!";
-gameOver=true;
-}else{
-current=current==="X"?"O":"X";
-statusDiv.textContent="Player "+current+"'s Turn";
-}
-draw();
-}
-function checkWin(){
-return wins.some(w=>w.every(i=>board[i]===current));
-}
-function resetGame(){
-board=["","","","","","","","",""];
-current="X";
-gameOver=false;
-statusDiv.textContent="Player X's Turn";
-draw();
-}
-draw();
+  let board = ["","","","","","","","",""];
+  let currentPlayer = "X";
+  let gameOver = false;
+  let scoreX = 0, scoreO = 0, scoreDraw = 0;
+  const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+
+  function drawBoard() {
+    const boardDiv = document.getElementById("board");
+    boardDiv.innerHTML = "";
+    board.forEach((value, i) => {
+      const cell = document.createElement("div");
+      cell.className = "cell";
+      cell.textContent = value;
+      cell.onclick = () => makeMove(i);
+      boardDiv.appendChild(cell);
+    });
+  }
+
+  function updateScore() {
+    document.getElementById("scoreX").textContent = scoreX;
+    document.getElementById("scoreO").textContent = scoreO;
+    document.getElementById("scoreDraw").textContent = scoreDraw;
+  }
+
+  function makeMove(i) {
+    if (board[i] !== "" || gameOver) return;
+    board[i] = currentPlayer;
+    drawBoard();
+    for (let w of wins) {
+      if (board[w[0]] && board[w[0]] === board[w[1]] && board[w[1]] === board[w[2]]) {
+        document.getElementById("status").textContent = "🎉 Player " + currentPlayer + " Wins!";
+        if (currentPlayer === "X") scoreX++; else scoreO++;
+        updateScore();
+        gameOver = true;
+        return;
+      }
+    }
+    if (!board.includes("")) {
+      document.getElementById("status").textContent = "It's a Draw!";
+      scoreDraw++;
+      updateScore();
+      gameOver = true;
+      return;
+    }
+    currentPlayer = currentPlayer === "X" ? "O" : "X";
+    document.getElementById("status").textContent = "Player " + currentPlayer + "'s Turn";
+  }
+
+  function restartGame() {
+    board = ["","","","","","","","",""];
+    currentPlayer = "X";
+    gameOver = false;
+    document.getElementById("status").textContent = "Player X's Turn";
+    drawBoard();
+  }
+
+  function resetScore() {
+    scoreX = 0; scoreO = 0; scoreDraw = 0;
+    updateScore();
+    restartGame();
+  }
+
+  drawBoard();
 </script>
 </body>
 </html>
