@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tic-Tac-Toe Game by Kavya</title>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 <style>
   body { font-family: Arial, sans-serif; text-align: center; background: #ffe6f2; margin: 0; padding: 20px; }
   h1 { color: #d63384; }
@@ -57,6 +58,23 @@
     document.getElementById("scoreDraw").textContent = scoreDraw;
   }
 
+  function celebrate() {
+    confetti({ particleCount: 180, spread: 90, origin: { y: 0.6 } });
+    setTimeout(() => confetti({ particleCount: 100, angle: 60, spread: 60, origin: { x: 0 } }), 250);
+    setTimeout(() => confetti({ particleCount: 100, angle: 120, spread: 60, origin: { x: 1 } }), 400);
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [523, 659, 784, 1047].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.frequency.value = freq;
+      osc.type = "sine";
+      gain.gain.value = 0.15;
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + i * 0.15);
+      osc.stop(ctx.currentTime + i * 0.15 + 0.2);
+    });
+  }
+
   function makeMove(i) {
     if (board[i] !== "" || gameOver) return;
     board[i] = currentPlayer;
@@ -68,6 +86,7 @@
         if (currentPlayer === "X") scoreX++; else scoreO++;
         updateScore();
         gameOver = true;
+        celebrate();
         return;
       }
     }
